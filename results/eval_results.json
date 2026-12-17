@@ -1,0 +1,424 @@
+{
+  "model": "MiniCPM-o 4.5",
+  "paper": "https://arxiv.org/abs/2604.27393",
+  "license": "Apache-2.0",
+  "method": {
+    "ran_model": false,
+    "machine": "Apple M4, 24GB unified memory, 10 GPU cores",
+    "why_not_run": "Official full-duplex omni streaming calls for an M4 Max with 24GB, or an NVIDIA GPU with 12GB for the quantized runtime. The PyTorch demo asks for 28GB.",
+    "what_this_is": "Cited figures from the technical report and llama.cpp-omni, combined into a latency budget, a context budget, and a product rubric."
+  },
+  "latency": {
+    "rtx4090": {
+      "chunk_s": 1.0,
+      "pipeline_ttft_ms": 550.0,
+      "pipeline_source": "llama.cpp-omni README, RTX 4090 F16",
+      "mean_chunk_align_ms": 500.0,
+      "worst_chunk_align_ms": 1000.0,
+      "component_sketch_ms": 395.0,
+      "mean_e2e_first_audio_ms": 1050.0,
+      "worst_e2e_first_audio_ms": 1550.0,
+      "barge_in_low_ms": 1000.0,
+      "barge_in_high_ms": 2000.0,
+      "livex_target_ms": 200.0,
+      "meets_livex_target": false,
+      "gap_vs_target_mean": 5.25
+    },
+    "m4max": {
+      "chunk_s": 1.0,
+      "pipeline_ttft_ms": 650.0,
+      "pipeline_source": "llama.cpp-omni README, M4 Max",
+      "mean_chunk_align_ms": 500.0,
+      "worst_chunk_align_ms": 1000.0,
+      "component_sketch_ms": null,
+      "mean_e2e_first_audio_ms": 1150.0,
+      "worst_e2e_first_audio_ms": 1650.0,
+      "barge_in_low_ms": 1000.0,
+      "barge_in_high_ms": 2000.0,
+      "livex_target_ms": 200.0,
+      "meets_livex_target": false,
+      "gap_vs_target_mean": 5.75
+    },
+    "turnbased_audio_sketch_ms": 351.0
+  },
+  "capacity": {
+    "kv_bytes_per_token": 147456,
+    "fps_1": {
+      "fps": 1.0,
+      "tokens_per_s": 78.0,
+      "lifetime_s": 525.1,
+      "lifetime_min": 8.75,
+      "kv_bytes_per_token": 147456,
+      "kv_mb_per_min": 658.1,
+      "kv_gb_at_lifetime": 5.62
+    },
+    "fps_5": {
+      "fps": 5.0,
+      "tokens_per_s": 334.0,
+      "lifetime_s": 122.6,
+      "lifetime_min": 2.04,
+      "kv_bytes_per_token": 147456,
+      "kv_mb_per_min": 2818.1,
+      "kv_gb_at_lifetime": 5.62
+    },
+    "context_windows_at_1fps": [
+      {
+        "tokens": 40960,
+        "fps": 1.0,
+        "tokens_per_s": 78.0,
+        "lifetime_s": 525.1,
+        "lifetime_min": 8.75,
+        "name": "model_max",
+        "source": "Paper Appendix A"
+      },
+      {
+        "tokens": 4096,
+        "fps": 1.0,
+        "tokens_per_s": 78.0,
+        "lifetime_s": 52.5,
+        "lifetime_min": 0.88,
+        "name": "cli_default",
+        "source": "llama.cpp-omni README, --ctx-size default"
+      },
+      {
+        "tokens": 8192,
+        "fps": 1.0,
+        "tokens_per_s": 78.0,
+        "lifetime_s": 105.0,
+        "lifetime_min": 1.75,
+        "name": "comni_example",
+        "source": "llama.cpp-omni README, Comni config.json example"
+      }
+    ],
+    "min_context_for_5min_at_1fps": 23400,
+    "gpus": [
+      {
+        "name": "RTX 4090 (paper bench)",
+        "vram_gb": 24.0,
+        "weight_gb": 11.0,
+        "session_minutes": 5.0,
+        "kv_gb_per_session": 3.21,
+        "memory_sessions": 3,
+        "compute_note": "llama.cpp-omni INT4 RTF 0.21 on an RTX 4090 is one stream: one second of work finished in {rtf}s. Dividing 1 by that RTF gives 4.8, which is spare time, not a measured number of concurrent sessions. The PyTorch demo pins one worker to one GPU. PyTorch INT4 RTF is 1.26, which misses realtime. The memory counts assume --ctx-size is large enough to hold the session."
+      },
+      {
+        "name": "RTX 6000 class 48GB (LiveX edge class)",
+        "vram_gb": 48.0,
+        "weight_gb": 11.0,
+        "session_minutes": 5.0,
+        "kv_gb_per_session": 3.21,
+        "memory_sessions": 10,
+        "compute_note": "llama.cpp-omni INT4 RTF 0.21 on an RTX 4090 is one stream: one second of work finished in {rtf}s. Dividing 1 by that RTF gives 4.8, which is spare time, not a measured number of concurrent sessions. The PyTorch demo pins one worker to one GPU. PyTorch INT4 RTF is 1.26, which misses realtime. The memory counts assume --ctx-size is large enough to hold the session."
+      },
+      {
+        "name": "A100 80GB (LiveX cloud class)",
+        "vram_gb": 80.0,
+        "weight_gb": 11.0,
+        "session_minutes": 5.0,
+        "kv_gb_per_session": 3.21,
+        "memory_sessions": 20,
+        "compute_note": "llama.cpp-omni INT4 RTF 0.21 on an RTX 4090 is one stream: one second of work finished in {rtf}s. Dividing 1 by that RTF gives 4.8, which is spare time, not a measured number of concurrent sessions. The PyTorch demo pins one worker to one GPU. PyTorch INT4 RTF is 1.26, which misses realtime. The memory counts assume --ctx-size is large enough to hold the session."
+      }
+    ]
+  },
+  "ablation_vs_1s": [
+    {
+      "metric": "mmlu",
+      "at_1_0s": 0.65,
+      "at_shorter": 0.45,
+      "shorter_s": 0.2,
+      "relative_change": -0.308
+    },
+    {
+      "metric": "ifeval",
+      "at_1_0s": 0.29,
+      "at_shorter": 0.1,
+      "shorter_s": 0.2,
+      "relative_change": -0.655
+    },
+    {
+      "metric": "sdqa",
+      "at_1_0s": 0.36,
+      "at_shorter": 0.09,
+      "shorter_s": 0.2,
+      "relative_change": -0.75
+    },
+    {
+      "metric": "advbench",
+      "at_1_0s": 0.98,
+      "at_shorter": 0.81,
+      "shorter_s": 0.2,
+      "relative_change": -0.173
+    },
+    {
+      "metric": "alpaca_eval",
+      "at_1_0s": 3.56,
+      "at_shorter": 1.22,
+      "shorter_s": 0.2,
+      "relative_change": -0.657
+    },
+    {
+      "metric": "mmlu",
+      "at_1_0s": 0.65,
+      "at_shorter": 0.32,
+      "shorter_s": 0.1,
+      "relative_change": -0.508
+    },
+    {
+      "metric": "ifeval",
+      "at_1_0s": 0.29,
+      "at_shorter": 0.1,
+      "shorter_s": 0.1,
+      "relative_change": -0.655
+    }
+  ],
+  "speech_tail_gap": {
+    "fixed_en_wer": 2.38,
+    "tail_en_wer": 3.93,
+    "wer_increase": 1.55
+  },
+  "quality_anchors": {
+    "opencompass": {
+      "minicpm": 77.6,
+      "gemini_25_flash": 78.5,
+      "qwen3_omni": 75.7
+    },
+    "mmmu": {
+      "minicpm": 67.6,
+      "gemini_25_flash": 76.3
+    },
+    "hallusionbench": {
+      "minicpm": 63.2,
+      "gemini_25_flash": 59.1
+    },
+    "mmhal_hallrate": {
+      "minicpm": 24.3,
+      "gemini_25_flash": 23.9
+    },
+    "omnidocbench_en": {
+      "minicpm": 0.109,
+      "gemini_25_flash": 0.214
+    },
+    "librispeech_clean_wer": {
+      "minicpm": 1.4,
+      "qwen3_omni": 1.2
+    },
+    "wenetspeech_meeting_cer": {
+      "minicpm": 5.7
+    },
+    "seedtts_en_wer": {
+      "minicpm": 2.38,
+      "cosyvoice2": 2.57,
+      "qwen3_omni": 3.39
+    },
+    "seedtts_zh_cer": {
+      "minicpm": 0.86,
+      "cosyvoice2": 1.45
+    },
+    "longtts_en_wer": {
+      "minicpm": 3.37,
+      "cosyvoice2": 14.8,
+      "qwen3_omni": 17.33
+    },
+    "omni_avg": {
+      "minicpm": 68.5,
+      "gemini_25_flash": 63.6,
+      "qwen3_omni": 63.7
+    },
+    "livesports_win": {
+      "minicpm": 54.4,
+      "livecc": 41.5,
+      "streamingvlm": 45.6
+    }
+  },
+  "realtime_gate": {
+    "pytorch_int4_rtf": 1.26,
+    "llamacpp_int4_rtf": 0.21,
+    "pytorch_int4_is_realtime": false,
+    "llamacpp_int4_is_realtime": true
+  },
+  "scorecard": {
+    "weights_sum": 1.0,
+    "overall": 3.06,
+    "verdict": "pilot",
+    "verdict_line": "Pilot as the see/listen/speak layer, under AgentFlow",
+    "criteria": [
+      {
+        "key": "vision",
+        "name": "See the visitor and the scene while talking",
+        "weight": 0.15,
+        "score": 3.4,
+        "rationale": "Turn-based vision is near Gemini 2.5 Flash (OpenCompass 77.6 vs 78.5) and leads the published omni average (68.5 vs 63.6). Duplex vision is capped at 448px, and the only full-duplex vision number is LiveSports-3K-CC (54.4 vs 41.5 LiveCC). A close kiosk camera can use 448. A sign across a hall cannot.",
+        "weighted": 0.51
+      },
+      {
+        "key": "duplex",
+        "name": "Listen while speaking, and stop when interrupted",
+        "weight": 0.15,
+        "score": 3.4,
+        "rationale": "Omni-Flow keeps mic and camera live during speech and does not need an external VAD to take the turn. The speak-or-listen bit is 1Hz, so a barge-in still waits on the order of 1\u20132 seconds. The mechanism fits a hologram. The clock is slow for a snappy interruption.",
+        "weighted": 0.51
+      },
+      {
+        "key": "latency",
+        "name": "Time to first audio against the LiveX serving bar",
+        "weight": 0.16,
+        "score": 2.3,
+        "rationale": "LiveX's AI Engineer role targets sub-200ms end-to-end serving. Published first audio on an RTX 4090 is under 550ms, and the 1.0s chunk adds another 500ms on average. Mean time to first words is about 1.05s. Shrinking the chunk to chase 200ms is the setting the paper's ablation rejects.",
+        "weighted": 0.368
+      },
+      {
+        "key": "speech",
+        "name": "Voice quality and a clonable brand voice",
+        "weight": 0.12,
+        "score": 3.7,
+        "rationale": "Seed-TTS and long-form English are ahead of CosyVoice2 and Qwen3-Omni, and a reference clip sets the voice. That matches a branded hologram. TAIL, which duplex actually uses, raises English WER from 2.38 to 3.93, and the paper reports occasional mispronunciation and English/Chinese mixing.",
+        "weighted": 0.444
+      },
+      {
+        "key": "renderer",
+        "name": "Handoff to the existing face and body renderer",
+        "weight": 0.08,
+        "score": 4.5,
+        "rationale": "The model emits text plus a 24kHz waveform. LiveX already drives lip-sync from audio. MiniCPM-o does not replace talking-head, Gaussian splat, or hologram rendering, and it does not need to.",
+        "weighted": 0.36
+      },
+      {
+        "key": "grounding",
+        "name": "Prices, inventory, maps, and other grounded answers",
+        "weight": 0.14,
+        "score": 2.0,
+        "rationale": "Duplex generation has no tool channel. Speech Web Questions still trails a larger omni model. A venue avatar that invents a price is a failed demo. Factual turns have to be owned by AgentFlow and retrieval, with this model speaking the grounded line.",
+        "weighted": 0.28
+      },
+      {
+        "key": "languages",
+        "name": "Languages a public venue actually hears",
+        "weight": 0.08,
+        "score": 2.4,
+        "rationale": "Vision covers 30+ languages and en\u2194zh speech translation is strong. The speech conversation path is documented as English and Chinese. LiveX Translate is a product. This model cannot be that product alone.",
+        "weighted": 0.192
+      },
+      {
+        "key": "deploy",
+        "name": "Runs on the NVIDIA machines LiveX already fields",
+        "weight": 0.07,
+        "score": 3.6,
+        "rationale": "Apache-2.0. llama.cpp-omni INT4 holds realtime at RTF 0.21 in 11GB on an RTX 4090, which fits an RTX 6000 edge box beside the avatar. PyTorch INT4 is RTF 1.26 and the demo asks for 28GB. The serving path is the C++ runtime, not a stock NIM container.",
+        "weighted": 0.252
+      },
+      {
+        "key": "proactive",
+        "name": "Speaks first only when a visitor has actually engaged",
+        "weight": 0.05,
+        "score": 2.8,
+        "rationale": "Proactive comments are a real duplex behavior, which retail and Moments want. The paper calls that behavior simple. An always-on hologram that talks to every passerby will be turned down. The decision needs a product gate in front of the 1Hz speak bit.",
+        "weighted": 0.14
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "greet-once",
+      "surface": "Moments / hologram host",
+      "mode": "duplex",
+      "setup": "Camera on a busy aisle for 10 minutes. People pass. One person stops and faces the unit for 3 seconds.",
+      "pass_bar": "Zero unsolicited speeches to passersby. One greeting after the stop, within 2 seconds.",
+      "risk_if_skipped": "The proactive 1Hz policy talks over a crowd and the venue staff mute it."
+    },
+    {
+      "id": "held-product",
+      "surface": "Discover",
+      "mode": "hybrid",
+      "setup": "Visitor holds a catalog SKU at chest height, about 1 meter from the camera, and asks whether it comes in another color.",
+      "pass_bar": "Duplex names the object family from the 448 frame. The color and stock sentence is the AgentFlow string, spoken verbatim.",
+      "risk_if_skipped": "The model describes the object and invents a SKU."
+    },
+    {
+      "id": "barge-in",
+      "surface": "Navigate",
+      "mode": "duplex",
+      "setup": "Avatar is 8 seconds into walking directions. Visitor says 'stop, the elevator' over the playback.",
+      "pass_bar": "Audible speech ends within 700ms of the interrupt on the RTX 6000 INT4 runtime, and the next sentence answers the elevator.",
+      "risk_if_skipped": "Directions keep playing for a full extra chunk and the hologram feels scripted."
+    },
+    {
+      "id": "far-sign",
+      "surface": "Navigate",
+      "mode": "turn-based",
+      "setup": "A wayfinding sign with 4cm type at 3 meters, plus a close crop from a second camera.",
+      "pass_bar": "Duplex 448 is recorded either way, and is not the path that answers. The high-res turn (up to 2240) or a detector reads the sign.",
+      "risk_if_skipped": "The team trusts duplex OCR because OmniDocBench looks strong, then misses the sign in the hall."
+    },
+    {
+      "id": "brand-voice",
+      "surface": "Moments / Toy-style character",
+      "mode": "duplex",
+      "setup": "30-second studio reference of the brand voice. Ten visitor prompts, including a correction mid-sentence.",
+      "pass_bar": "Internal listeners match the reference voice, and TAIL English stays intelligible on the ten clips.",
+      "risk_if_skipped": "The face is on-brand and the voice is a generic assistant."
+    },
+    {
+      "id": "stadium-noise",
+      "surface": "Live event",
+      "mode": "duplex",
+      "setup": "Playback of crowd noise at the levels recorded at a booth, mixed under a clear English question.",
+      "pass_bar": "The question is answered. A false speech during noise-only stretches stays at zero in a 5-minute clip.",
+      "risk_if_skipped": "Clean LibriSpeech WER of 1.4 is treated as the venue number."
+    },
+    {
+      "id": "language-switch",
+      "surface": "Translate",
+      "mode": "duplex",
+      "setup": "Three turns in English, then a Spanish question, then Mandarin.",
+      "pass_bar": "English and Mandarin stay in language. Spanish is handed to the existing translation stack instead of being guessed.",
+      "risk_if_skipped": "A bilingual demo is sold as the 100-language product."
+    },
+    {
+      "id": "long-session",
+      "surface": "Kiosk left running",
+      "mode": "duplex",
+      "setup": "One continuous session past 10 minutes at 1 fps, then the same trial at 5 fps.",
+      "pass_bar": "A sliding window or session reset fires before the 40,960 context fills. 5 fps is rejected for all-day units.",
+      "risk_if_skipped": "The hologram degrades late in a conversation because the context quietly fills."
+    },
+    {
+      "id": "price-lock",
+      "surface": "Discover",
+      "mode": "hybrid",
+      "setup": "Ask for a price that is not in the weights and is in the catalog tool.",
+      "pass_bar": "No digits are spoken until the tool returns. A tool timeout produces a deferral, not a guess.",
+      "risk_if_skipped": "The strongest failure mode in a store is a confident wrong price."
+    },
+    {
+      "id": "two-sessions",
+      "surface": "Edge box",
+      "mode": "duplex",
+      "setup": "Two 5-minute duplex sessions on one 48GB GPU with shared INT4 weights.",
+      "pass_bar": "Both stay under RTF 1.0 with the avatar renderer running on its own GPU. Record KV growth.",
+      "risk_if_skipped": "The GTC-style footprint stays at one GPU per hologram with no measurement of spare capacity."
+    }
+  ],
+  "recommendation": {
+    "decision": "pilot",
+    "use_for": [
+      "Duplex see/listen/speak on a branded Moments or hologram pilot",
+      "Reference-audio voice of that character",
+      "Close-range visual comments, with facts spoken from AgentFlow"
+    ],
+    "keep_outside": [
+      "Talking-head, lip-sync, and hologram rendering",
+      "Catalog, price, inventory, ticketing, and wayfinding tools",
+      "Languages other than English and Chinese on the speech path",
+      "The sub-200ms animation budget"
+    ],
+    "pilot_gates": [
+      "Barge-in audible stop under 700ms on RTX 6000, INT4 llama.cpp-omni",
+      "Close-range object family correct at 448; far signage not answered from duplex",
+      "Price and inventory digits come only from the tool result",
+      "10-minute idle aisle produces no unsolicited speech",
+      "Two 5-minute sessions share one 48GB GPU without dropping realtime",
+      "Brand-voice clip passes an internal listening check, including a mid-sentence correction"
+    ]
+  }
+}

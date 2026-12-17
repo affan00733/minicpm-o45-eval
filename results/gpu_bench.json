@@ -1,0 +1,33 @@
+{
+  "ran_model": false,
+  "host": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "python": "3.14.0",
+    "chip": "Apple M4",
+    "mem_gb": 24.0,
+    "nvidia_smi": false,
+    "gpu_name": null,
+    "vram_gb": null,
+    "can_run_llamacpp": false,
+    "can_run_pytorch_demo": false,
+    "can_run_weights": false,
+    "reason": "This Mac is Apple M4 with 24.0GB. Full-duplex omni on Apple Silicon is specified for an M4 Max with 24GB. Run the weights on Linux with an NVIDIA GPU of at least 12GB, or on an M4 Max."
+  },
+  "fixture": {
+    "sample_rate": 16000,
+    "frame_size": 448,
+    "chunk_s": 1.0,
+    "seconds": 4,
+    "ref_wav": "fixtures/synthetic/ref.wav",
+    "session_wav": "fixtures/synthetic/session.wav",
+    "frames": [
+      "fixtures/synthetic/frame_000.ppm",
+      "fixtures/synthetic/frame_001.ppm",
+      "fixtures/synthetic/frame_002.ppm",
+      "fixtures/synthetic/frame_003.ppm"
+    ]
+  },
+  "read": "RUN_ON_GPU.md",
+  "note": "Host check only. Pass --run on a machine listed in RUN_ON_GPU.md."
+}

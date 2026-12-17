@@ -1,0 +1,11 @@
+# Linux + NVIDIA only. Do not install this on the submission laptop.
+# Versions are the ones named on the MiniCPM-o 4.5 model card for TTS and streaming.
+# Install a CUDA wheel of torch first, from https://pytorch.org, inside this range.
+transformers==4.51.0
+accelerate
+torch>=2.3.0,<=2.8.0
+torchaudio<=2.8.0
+minicpmo-utils[all]>=1.0.5,<=1.0.6
+numpy
+Pillow
+librosa
